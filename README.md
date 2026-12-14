@@ -1,62 +1,60 @@
-﻿# FinanceOS
+# FinanceOS
 
-Projeto pessoal de aprendizado desenvolvido com IA, sob minha direção. Reúne o que entra, o que sai e o saldo projetado para os próximos seis meses em uma aplicação local de organização financeira.
+O FinanceOS é uma aplicação local para organizar contas e extratos, acompanhar o orçamento e estimar quanto dinheiro pode sobrar nos próximos seis meses. Desenvolvi o projeto para aprender a transformar regras financeiras em software testável, com IA apoiando a implementação e a revisão sob minha direção.
 
-![Dashboard com dados fictícios](docs/screenshots/dashboard.png)
+**Next.js · React · TypeScript · Tailwind CSS · Prisma · PostgreSQL · Playwright**
+
+![Dashboard do FinanceOS com receitas, despesas e saldo de contas fictícias](docs/screenshots/dashboard.png)
+
+[Rodar localmente](#rodar-localmente) · [Entender o projeto](#como-o-projeto-foi-construído) · [Ver evidências de validação](docs/validacao.md)
 
 ## O que dá para experimentar
 
-- Cadastrar contas, registrar transferências e classificar transações.
-- Importar CSV e OFX, revisar duplicidades e confirmar os lançamentos.
-- Acompanhar orçamentos, metas, relatórios e fechamento mensal.
-- Projetar receitas, despesas e saldo em seis meses e simular uma compra parcelada sem salvar a simulação.
-- Exportar e restaurar um backup pela aplicação.
+1. **Organizar movimentações.** Cadastre uma conta, registre transações e transferências ou importe um CSV ou OFX. Revise as linhas e possíveis duplicidades antes de confirmar.
+2. **Entender o mês.** Compare receitas, despesas e saldo. Registre orçamentos e metas e consulte relatórios e fechamentos mensais.
+3. **Testar uma decisão.** Abra a projeção de seis meses e simule uma compra parcelada. Compare o cenário com e sem a compra sem gravar lançamentos.
+4. **Levar seus dados.** A aplicação permite exportar e restaurar um backup. Experimente essas operações apenas com os dados fictícios da demo.
 
-[Projeção em desktop](docs/screenshots/projecao.png) · [Projeção no celular](docs/screenshots/projecao-mobile.png)
+| Projeção no desktop | Projeção no celular |
+| --- | --- |
+| ![Gráfico e tabela de projeção no desktop](docs/screenshots/projecao.png) | ![Gráfico de projeção no celular](docs/screenshots/projecao-mobile.png) |
 
-## Rodar a demonstração
+## Rodar localmente
 
-Use Node.js 24, npm e PostgreSQL 16 local. Crie um banco vazio chamado `financeos_demo` e use um usuário com permissão para aplicar as migrations existentes nesse banco. No PowerShell:
+Você vai precisar de **Node.js 24**, **npm** e **PostgreSQL 16** em execução local. Crie um banco vazio chamado `financeos_demo` e use um usuário com permissão para aplicar as migrations nesse banco. No PowerShell:
 
 ```powershell
+git clone https://github.com/HSxC-tech/financeos.git
+Set-Location financeos
 npm ci
 Copy-Item .env.example .env
-# Ajuste a porta e a senha do seu banco de demonstração no .env.
+```
+
+Edite o `.env` local com o usuário, a senha e a porta do seu PostgreSQL. Depois rode:
+
+```powershell
 npx prisma migrate deploy
 npm run db:seed
 npx next dev -H 127.0.0.1
 ```
 
-Abra [http://127.0.0.1:3000](http://127.0.0.1:3000). O seed simula seis meses de receitas, despesas e orçamentos. A demonstração roda em modo local com dados fictícios e dispensa chaves de IA.
+Abra [http://127.0.0.1:3000](http://127.0.0.1:3000). O seed cria uma conta de demonstração, receitas, despesas e orçamentos para seis meses. Comece pelo Dashboard e siga para **Projeção** e **Simulação de compra**. Para testar a revisão de importação, use o [extrato OFX fictício](tests/fixtures/sample-statement.ofx).
 
-## Arquitetura e aprendizados
+**Prefere começar sem lançamentos?** Substitua `npm run db:seed` por `node --env-file=.env scripts/ensure-dev-user.mjs`. Esse comando cria apenas o usuário local em uma base nova. Use o mesmo banco de demonstração dedicado.
 
-A interface usa Next.js App Router, React, TypeScript e Tailwind. A persistência usa Prisma e PostgreSQL. Playwright cobre os fluxos no navegador.
+## Como o projeto foi construído
 
-As regras centrais ficam em TypeScript e podem ser testadas independentemente da interface. Separei lançamentos confirmados de estimativas, saldo de caixa de resultado mensal e a simulação do cenário-base. A revisão dos extratos antes da confirmação reduz o risco de duplicar lançamentos. As integrações de IA são opcionais.
+- **Interface.** O Next.js App Router organiza as páginas e ações. React e Tailwind cuidam da apresentação no desktop e no celular.
+- **Regras financeiras.** Serviços TypeScript calculam saldos, orçamentos e projeções. O cálculo distingue valores confirmados de estimativas e resultado mensal de saldo acumulado.
+- **Persistência.** Prisma e PostgreSQL guardam os registros. Uma importação passa por revisão antes de virar lançamento. A simulação usa os dados da projeção como ponto de partida e mantém o cenário-base intacto.
+- **Aprendizado com IA.** Usei IA na implementação e na revisão, com direção humana sobre o produto e os critérios de aceite. O núcleo financeiro dispensa chaves e serviços de IA para funcionar.
 
-## Testes
+## Validação
 
-Execute em um PostgreSQL 16 dedicado à validação e com acesso administrativo local, pois os scripts criam e preparam o banco `financeos_test`. Use uma sessão separada da demonstração. Exemplo para um cluster de teste isolado na porta 56479:
+Na instalação limpa documentada, passaram **329 testes unitários, 83 de integração e 73 no navegador**. O build e o ensaio de recuperação também passaram. O [relatório de validação](docs/validacao.md) reúne os resultados, as limitações e os comandos para reproduzir os testes em um banco separado.
 
-```powershell
-$env:LOCAL_POSTGRES_PORT = "56479"
-$env:DATABASE_URL = "postgresql://postgres@127.0.0.1:56479/financeos_test?schema=public"
-$env:TEST_DATABASE_URL = $env:DATABASE_URL
-$env:DEV_USER_ID = "qa"
-$env:WORKER_TOKEN = [guid]::NewGuid().ToString()
-$env:CRON_SECRET = [guid]::NewGuid().ToString()
-$env:AI_PROVIDER = "mock"
-npx playwright install chromium
-npm run verify
-npm run test:e2e:full
-npm run test:recovery
-npm run build
-npm audit
-```
+## Dados e limites
 
-O script de recuperação limpa as tabelas do banco de testes. Veja [o relatório de validação](docs/validacao.md).
+O repositório reúne código, configurações de exemplo e dados fictícios de demonstração. As capturas foram produzidas com a base sintética. Guarde sua configuração local no `.env` e mantenha extratos e backups pessoais fora do Git.
 
-## Limitações
-
-Projeto de portfólio para execução local com dados fictícios. O modo de desenvolvimento usa um usuário local e a aplicação não foi homologada para uso com dados reais ou exposição pública.
+O FinanceOS é uma demonstração local de portfólio. A configuração de desenvolvimento usa um usuário local e foi validada com dados fictícios. Uso com dados reais ou implantação pública da aplicação exigiria uma avaliação própria.

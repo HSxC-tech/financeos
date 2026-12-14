@@ -17,8 +17,8 @@ export async function resetTestDatabase(): Promise<void> {
 
   const client = getTestPrisma();
   const tables = await client.$queryRawUnsafe<{ table_name: string }[]>(`
-    SELECT table_name 
-    FROM information_schema.tables 
+    SELECT table_name
+    FROM information_schema.tables
     WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name != '_prisma_migrations';
   `);
 

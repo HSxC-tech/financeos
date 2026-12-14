@@ -77,4 +77,3 @@ async function requirePair(tx: Prisma.TransactionClient, userId: string, transfe
   if (legs.length !== 2 || legs.filter((leg) => leg.direction === Direction.OUT).length !== 1 || legs.filter((leg) => leg.direction === Direction.IN).length !== 1 || legs[0].amount.comparedTo(legs[1].amount) !== 0) throw new TransferServiceError();
   return legs;
 }
-

@@ -50,7 +50,7 @@ export async function ensureTestPostgres() {
     const checkDb = await adminClient.$queryRawUnsafe(`
       SELECT 1 FROM pg_database WHERE datname = 'financeos_test';
     `);
-    
+
     if (!checkDb || checkDb.length === 0) {
       console.log(`Criando banco de teste isolado 'financeos_test' (owner: ${appUser})...`);
       await adminClient.$executeRawUnsafe(`CREATE DATABASE "financeos_test" OWNER "${appUser}";`);
@@ -101,8 +101,8 @@ export async function resetTestDatabase() {
   const client = new PrismaClient({ datasources: { db: { url: testDbUrl } } });
   try {
     const tables = await client.$queryRawUnsafe(`
-      SELECT table_name 
-      FROM information_schema.tables 
+      SELECT table_name
+      FROM information_schema.tables
       WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name != '_prisma_migrations';
     `);
 

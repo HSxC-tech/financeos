@@ -171,4 +171,3 @@ test("PROJ-010: sem conta ativa rejeita simulação de saldo", () => {
     /não há saldo de conta disponível/i,
   );
 });
-

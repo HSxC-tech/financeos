@@ -53,7 +53,7 @@ test("persists filters in dashboard URL and survives reload", async ({ page }) =
 
   // Wait for URL to update with accounts parameter
   await expect(page).toHaveURL(/\/dashboard\?accounts=/);
-  
+
   // Verify the selection text updates
   await expect(accountSelector.getByText(/conta.*selecionada/)).toBeVisible();
 
@@ -63,7 +63,7 @@ test("persists filters in dashboard URL and survives reload", async ({ page }) =
 
   // The "Todas as contas" should be unchecked now
   await expect(checkboxes.nth(0)).not.toBeChecked();
-  
+
   // Click "Todas as contas" to reset
   await checkboxes.nth(0).click();
   await expect(page).toHaveURL(/\/dashboard$/);
@@ -151,7 +151,7 @@ test("clear filters button resets URL", async ({ page }) => {
 
   // A foreign/invalid account must fall back safely instead of crashing the page.
   await page.goto(`${appUrl}/dashboard`);
-  
+
   // Click clear filters
   const clearButton = page.getByRole("button", { name: "Limpar filtros" });
   await expect(clearButton).toBeVisible();

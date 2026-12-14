@@ -13,7 +13,7 @@ test("Database Migrations: all 39 models and required enums are present in datab
       fs.statSync(path.join(migrationsDir, f)).isDirectory()
     );
     assert.equal(entries.length, 14, `Expected 14 migration folders, got ${entries.length}`);
-    
+
     const requiredMigrations = [
       "20260603235716_init",
       "20260710213000_add_idempotency_key",
@@ -40,8 +40,8 @@ test("Database Migrations: all 39 models and required enums are present in datab
 
   await t.test("database contains all 39 model tables", async () => {
     const tables = await prisma.$queryRawUnsafe<{ table_name: string }[]>(`
-      SELECT table_name 
-      FROM information_schema.tables 
+      SELECT table_name
+      FROM information_schema.tables
       WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name != '_prisma_migrations';
     `);
 

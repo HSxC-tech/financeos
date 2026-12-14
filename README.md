@@ -60,5 +60,3 @@ O script de recuperação limpa as tabelas do banco de testes. Veja [o relatóri
 ## Limitações
 
 Projeto de portfólio para execução local com dados fictícios. O modo de desenvolvimento usa um usuário local e a aplicação não foi homologada para uso com dados reais ou exposição pública.
-
-

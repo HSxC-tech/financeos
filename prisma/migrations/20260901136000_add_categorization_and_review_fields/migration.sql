@@ -1,0 +1,26 @@
+-- CreateEnum
+DO $$ BEGIN
+    CREATE TYPE "CategorizationSource" AS ENUM ('HUMAN', 'AI', 'RULE', 'UNCLASSIFIED');
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
+
+-- AlterTable
+ALTER TABLE "Transaction" ADD COLUMN IF NOT EXISTS "categorizationSource" "CategorizationSource" NOT NULL DEFAULT 'HUMAN',
+ADD COLUMN IF NOT EXISTS "confidenceScore" DOUBLE PRECISION,
+ADD COLUMN IF NOT EXISTS "externalId" TEXT,
+ADD COLUMN IF NOT EXISTS "isGoalContribution" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN IF NOT EXISTS "isInvestment" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN IF NOT EXISTS "isRecurring" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN IF NOT EXISTS "isRefund" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN IF NOT EXISTS "isTransfer" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN IF NOT EXISTS "merchantName" TEXT,
+ADD COLUMN IF NOT EXISTS "notes" TEXT,
+ADD COLUMN IF NOT EXISTS "paymentMethod" TEXT,
+ADD COLUMN IF NOT EXISTS "refundOfTransactionId" TEXT,
+ADD COLUMN IF NOT EXISTS "reviewStatus" "ReviewStatus" NOT NULL DEFAULT 'REVIEWED',
+ADD COLUMN IF NOT EXISTS "source" TEXT NOT NULL DEFAULT 'manual',
+ADD COLUMN IF NOT EXISTS "transferGroupId" TEXT;
+
+-- CreateIndex
+CREATE INDEX IF NOT EXISTS "Transaction_externalId_idx" ON "Transaction"("externalId");

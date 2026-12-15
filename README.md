@@ -38,7 +38,7 @@ npm run db:seed
 npx next dev -H 127.0.0.1
 ```
 
-Abra [http://127.0.0.1:3000](http://127.0.0.1:3000). O seed cria uma conta de demonstração, receitas, despesas e orçamentos para seis meses. Comece pelo Dashboard e siga para **Projeção** e **Simulação de compra**. Para testar a revisão de importação, use o [extrato OFX fictício](tests/fixtures/sample-statement.ofx).
+Abra [http://127.0.0.1:3000](http://127.0.0.1:3000). O seed cria uma conta de demonstração com 120 lançamentos fictícios, 10 por mês de janeiro a dezembro do ano corrente, e um orçamento mensal de alimentação. Selecione o ano inteiro no filtro de período para comparar os meses. Comece pelo Dashboard e siga para **Projeção** e **Simulação de compra**. Para testar a revisão de importação, use o [extrato OFX fictício](tests/fixtures/sample-statement.ofx).
 
 **Prefere começar sem lançamentos?** Substitua `npm run db:seed` por `node --env-file=.env scripts/ensure-dev-user.mjs`. Esse comando cria apenas o usuário local em uma base nova. Use o mesmo banco de demonstração dedicado.
 
